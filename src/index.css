@@ -1251,3 +1251,105 @@ a {
     display: none;
   }
 }
+
+
+/* IMPROVED MOBILE PRODUCT RESPONSIVENESS */
+
+@media (max-width: 700px) {
+  .collection {
+    padding: 40px 5% 65px;
+  }
+
+  .section-heading {
+    align-items: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .section-heading h2 {
+    font-size: clamp(25px, 7vw, 32px);
+  }
+
+  .collection-count {
+    font-size: 9px;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 32px;
+  }
+
+  .product-image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  .product-info {
+    padding-top: 12px;
+  }
+
+  .product-info h3 {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .product-color {
+    font-size: 11px;
+  }
+
+  .price-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .price-row strong {
+    font-size: 13px;
+  }
+
+  .price-row del {
+    font-size: 10px;
+  }
+
+  /* Keep all five size buttons inside each card */
+  .size-options {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+  }
+
+  .size {
+    width: 100%;
+    min-width: 0;
+    height: 36px;
+    font-size: 11px;
+  }
+
+  .add-button {
+    padding: 12px 4px;
+    font-size: 10px;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 380px) {
+  .product-grid {
+    column-gap: 9px;
+  }
+
+  .size {
+    height: 32px;
+    font-size: 10px;
+  }
+
+  .product-info h3 {
+    font-size: 13px;
+  }
+
+  .add-button {
+    font-size: 9px;
+  }
+}
+

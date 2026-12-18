@@ -36,8 +36,7 @@ export const products = [
     price: 3799,
     mrp: 5499,
     color: "Sport Blue",
-    image: "https://images.unsplash.com/photo-1460353581641-37daddab0fa2?w=700",
-    badge: "POPULAR"
+    image: "https://images.unsplash.com/photo-1535595278992-7d1e59b30194?w=700",    badge: "POPULAR"
   },
   {
     id: 5,
