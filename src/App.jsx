@@ -1,13 +1,30 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
+
 import Navbar from "./components/Navbar";
 import ProductCard from "./components/ProductCard";
+import Bag from "./pages/Bag";
+
 import { products } from "./data/products";
 
 function App() {
-  const [bag, setBag] = useState([]);
+  const [bag, setBag] = useState(() => {
+    try {
+      const savedBag = localStorage.getItem("sole-theory-bag");
+      return savedBag ? JSON.parse(savedBag) : [];
+    } catch {
+      return [];
+    }
+  });
+
   const [activeCategory, setActiveCategory] = useState("All");
+  const [currentPage, setCurrentPage] = useState("products");
+
+  // Save bag whenever it changes
+  useEffect(() => {
+    localStorage.setItem("sole-theory-bag", JSON.stringify(bag));
+  }, [bag]);
 
   const categories = ["All", "Running", "Lifestyle", "Casual"];
 
@@ -18,6 +35,7 @@ function App() {
           (product) => product.category === activeCategory
         );
 
+  // Add product to bag
   function handleAddToBag(product, size) {
     setBag((prevBag) => {
       const existingItem = prevBag.find(
@@ -41,8 +59,31 @@ function App() {
         }
       ];
     });
+  }
 
-    alert(`${product.name} added to your bag!`);
+  // Increase or decrease quantity
+  function handleUpdateQuantity(id, size, change) {
+    setBag((prevBag) =>
+      prevBag
+        .map((item) =>
+          item.id === id && item.size === size
+            ? {
+                ...item,
+                quantity: item.quantity + change
+              }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  }
+
+  // Remove product
+  function handleRemoveItem(id, size) {
+    setBag((prevBag) =>
+      prevBag.filter(
+        (item) => !(item.id === id && item.size === size)
+      )
+    );
   }
 
   const bagCount = bag.reduce(
@@ -54,90 +95,102 @@ function App() {
     <>
       <Navbar
         bagCount={bagCount}
-        onBagClick={() => alert("Shopping bag coming in the next step!")}
+        onBagClick={() => setCurrentPage("bag")}
       />
 
-      <main>
-        <section className="hero">
-          <div className="hero-content">
-            <p className="eyebrow">THE NEW EVERYDAY COLLECTION</p>
+      {currentPage === "products" ? (
+        <main>
+          <section className="hero">
+            <div className="hero-content">
+              <p className="eyebrow">
+                THE NEW EVERYDAY COLLECTION
+              </p>
 
-            <h1>
-              Find your
-              <br />
-              <span>own pace.</span>
-            </h1>
+              <h1>
+                Find your
+                <br />
+                <span>own pace.</span>
+              </h1>
 
-            <p className="hero-description">
-              Thoughtfully designed footwear for wherever
-              life takes you. Comfort meets everyday style.
-            </p>
+              <p className="hero-description">
+                Thoughtfully designed footwear for wherever
+                life takes you. Comfort meets everyday style.
+              </p>
 
-            <a href="#collection" className="hero-button">
-              Explore Collection
-              <ArrowRight size={17} />
-            </a>
-          </div>
-
-          <div className="hero-image">
-            <img
-              src="https://images.unsplash.com/photo-1552346154-21d32810aba3?w=1100"
-              alt="Featured sneaker collection"
-            />
-            <span className="image-caption">
-              DESIGNED FOR EVERY DAY.
-            </span>
-          </div>
-        </section>
-
-        <section className="collection" id="collection">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">CURATED FOR YOU</p>
-              <h2>Our Collection<span>.</span></h2>
+              <a href="#collection" className="hero-button">
+                Explore Collection
+                <ArrowRight size={17} />
+              </a>
             </div>
 
-            <p className="collection-count">
-              {filteredProducts.length} PRODUCTS
-            </p>
-          </div>
-
-          <div className="category-filters">
-            {categories.map((category) => (
-              <button
-                key={category}
-                onClick={() => setActiveCategory(category)}
-                className={
-                  activeCategory === category
-                    ? "filter-button active"
-                    : "filter-button"
-                }
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-
-          <div className="product-grid">
-            {filteredProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onAddToBag={handleAddToBag}
+            <div className="hero-image">
+              <img
+                src="https://images.unsplash.com/photo-1552346154-21d32810aba3?w=1100"
+                alt="Featured sneaker collection"
               />
-            ))}
-          </div>
-        </section>
+              <span className="image-caption">
+                DESIGNED FOR EVERY DAY.
+              </span>
+            </div>
+          </section>
 
-        <section className="brand-note" id="about">
-          <p>LESS NOISE. MORE MOVEMENT.</p>
-          <h2>
-            Made to move.
-            <br />
-            Made to last.
-          </h2>
-        </section>
-      </main>
+          <section className="collection" id="collection">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">CURATED FOR YOU</p>
+                <h2>Our Collection<span>.</span></h2>
+              </div>
+
+              <p className="collection-count">
+                {filteredProducts.length} PRODUCTS
+              </p>
+            </div>
+
+            <div className="category-filters">
+              {categories.map((category) => (
+                <button
+                  key={category}
+                  onClick={() => setActiveCategory(category)}
+                  className={
+                    activeCategory === category
+                      ? "filter-button active"
+                      : "filter-button"
+                  }
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+
+            <div className="product-grid">
+              {filteredProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onAddToBag={handleAddToBag}
+                />
+              ))}
+            </div>
+          </section>
+
+          <section className="brand-note" id="about">
+            <p>LESS NOISE. MORE MOVEMENT.</p>
+            <h2>
+              Made to move.
+              <br />
+              Made to last.
+            </h2>
+          </section>
+        </main>
+      ) : (
+        <Bag
+          bag={bag}
+          onUpdateQuantity={handleUpdateQuantity}
+          onRemove={handleRemoveItem}
+          onContinueShopping={() => setCurrentPage("products")}
+          onCheckout={() => alert("Checkout coming in the next step!")}
+        />
+      )}
 
       <footer className="footer">
         <div className="footer-brand">SOLE THEORY.</div>
