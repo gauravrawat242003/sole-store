@@ -21,7 +21,7 @@ function App() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [currentPage, setCurrentPage] = useState("products");
 
-  // Save bag whenever it changes
+  // Persist shopping bag
   useEffect(() => {
     localStorage.setItem("sole-theory-bag", JSON.stringify(bag));
   }, [bag]);
@@ -61,7 +61,7 @@ function App() {
     });
   }
 
-  // Increase or decrease quantity
+  // Update product quantity
   function handleUpdateQuantity(id, size, change) {
     setBag((prevBag) =>
       prevBag
@@ -86,6 +86,7 @@ function App() {
     );
   }
 
+  // Total quantity
   const bagCount = bag.reduce(
     (total, item) => total + item.quantity,
     0
@@ -95,11 +96,13 @@ function App() {
     <>
       <Navbar
         bagCount={bagCount}
+        currentPage={currentPage}
         onBagClick={() => setCurrentPage("bag")}
       />
 
       {currentPage === "products" ? (
         <main>
+          {/* Hero section */}
           <section className="hero">
             <div className="hero-content">
               <p className="eyebrow">
@@ -128,17 +131,21 @@ function App() {
                 src="https://images.unsplash.com/photo-1552346154-21d32810aba3?w=1100"
                 alt="Featured sneaker collection"
               />
+
               <span className="image-caption">
                 DESIGNED FOR EVERY DAY.
               </span>
             </div>
           </section>
 
+          {/* Product collection */}
           <section className="collection" id="collection">
             <div className="section-heading">
               <div>
                 <p className="eyebrow">CURATED FOR YOU</p>
-                <h2>Our Collection<span>.</span></h2>
+                <h2>
+                  Our Collection<span>.</span>
+                </h2>
               </div>
 
               <p className="collection-count">
@@ -173,8 +180,10 @@ function App() {
             </div>
           </section>
 
+          {/* Brand section */}
           <section className="brand-note" id="about">
             <p>LESS NOISE. MORE MOVEMENT.</p>
+
             <h2>
               Made to move.
               <br />
@@ -194,7 +203,9 @@ function App() {
 
       <footer className="footer">
         <div className="footer-brand">SOLE THEORY.</div>
+
         <p>Made with ❤️ by Gaurav Rawat</p>
+
         <span>© 2026 SOLE THEORY. ALL RIGHTS RESERVED.</span>
       </footer>
     </>
