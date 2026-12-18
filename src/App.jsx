@@ -1,122 +1,151 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+
+import { useState } from "react";
+import { ArrowRight } from "lucide-react";
+import Navbar from "./components/Navbar";
+import ProductCard from "./components/ProductCard";
+import { products } from "./data/products";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [bag, setBag] = useState([]);
+  const [activeCategory, setActiveCategory] = useState("All");
+
+  const categories = ["All", "Running", "Lifestyle", "Casual"];
+
+  const filteredProducts =
+    activeCategory === "All"
+      ? products
+      : products.filter(
+          (product) => product.category === activeCategory
+        );
+
+  function handleAddToBag(product, size) {
+    setBag((prevBag) => {
+      const existingItem = prevBag.find(
+        (item) => item.id === product.id && item.size === size
+      );
+
+      if (existingItem) {
+        return prevBag.map((item) =>
+          item.id === product.id && item.size === size
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+
+      return [
+        ...prevBag,
+        {
+          ...product,
+          size,
+          quantity: 1
+        }
+      ];
+    });
+
+    alert(`${product.name} added to your bag!`);
+  }
+
+  const bagCount = bag.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <Navbar
+        bagCount={bagCount}
+        onBagClick={() => alert("Shopping bag coming in the next step!")}
+      />
 
-      <div className="ticks"></div>
+      <main>
+        <section className="hero">
+          <div className="hero-content">
+            <p className="eyebrow">THE NEW EVERYDAY COLLECTION</p>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+            <h1>
+              Find your
+              <br />
+              <span>own pace.</span>
+            </h1>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+            <p className="hero-description">
+              Thoughtfully designed footwear for wherever
+              life takes you. Comfort meets everyday style.
+            </p>
+
+            <a href="#collection" className="hero-button">
+              Explore Collection
+              <ArrowRight size={17} />
+            </a>
+          </div>
+
+          <div className="hero-image">
+            <img
+              src="https://images.unsplash.com/photo-1552346154-21d32810aba3?w=1100"
+              alt="Featured sneaker collection"
+            />
+            <span className="image-caption">
+              DESIGNED FOR EVERY DAY.
+            </span>
+          </div>
+        </section>
+
+        <section className="collection" id="collection">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">CURATED FOR YOU</p>
+              <h2>Our Collection<span>.</span></h2>
+            </div>
+
+            <p className="collection-count">
+              {filteredProducts.length} PRODUCTS
+            </p>
+          </div>
+
+          <div className="category-filters">
+            {categories.map((category) => (
+              <button
+                key={category}
+                onClick={() => setActiveCategory(category)}
+                className={
+                  activeCategory === category
+                    ? "filter-button active"
+                    : "filter-button"
+                }
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+
+          <div className="product-grid">
+            {filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onAddToBag={handleAddToBag}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section className="brand-note" id="about">
+          <p>LESS NOISE. MORE MOVEMENT.</p>
+          <h2>
+            Made to move.
+            <br />
+            Made to last.
+          </h2>
+        </section>
+      </main>
+
+      <footer className="footer">
+        <div className="footer-brand">SOLE THEORY.</div>
+        <p>Made with ❤️ by Gaurav Rawat</p>
+        <span>© 2026 SOLE THEORY. ALL RIGHTS RESERVED.</span>
+      </footer>
     </>
-  )
+  );
 }
 
-export default App
+export default App;
