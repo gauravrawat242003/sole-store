@@ -5,6 +5,8 @@ import { ArrowRight } from "lucide-react";
 import Navbar from "./components/Navbar";
 import ProductCard from "./components/ProductCard";
 import Bag from "./pages/Bag";
+import Checkout from "./pages/Checkout";
+import Success from "./pages/Success";
 
 import { products } from "./data/products";
 
@@ -18,13 +20,44 @@ function App() {
     }
   });
 
+  const [coupon, setCoupon] = useState(() => {
+    try {
+      const savedCoupon = localStorage.getItem("sole-theory-coupon");
+      return savedCoupon ? JSON.parse(savedCoupon) : null;
+    } catch {
+      return null;
+    }
+  });
+
   const [activeCategory, setActiveCategory] = useState("All");
   const [currentPage, setCurrentPage] = useState("products");
+  const [order, setOrder] = useState(null);
 
-  // Persist shopping bag
   useEffect(() => {
     localStorage.setItem("sole-theory-bag", JSON.stringify(bag));
   }, [bag]);
+
+  useEffect(() => {
+    if (coupon) {
+      localStorage.setItem(
+        "sole-theory-coupon",
+        JSON.stringify(coupon)
+      );
+    } else {
+      localStorage.removeItem("sole-theory-coupon");
+    }
+  }, [coupon]);
+
+  useEffect(() => {
+    const subtotal = bag.reduce(
+      (total, item) => total + item.price * item.quantity,
+      0
+    );
+
+    if (coupon && (bag.length === 0 || subtotal < coupon.minOrder)) {
+      setCoupon(null);
+    }
+  }, [bag, coupon]);
 
   const categories = ["All", "Running", "Lifestyle", "Casual"];
 
@@ -35,7 +68,6 @@ function App() {
           (product) => product.category === activeCategory
         );
 
-  // Add product to bag
   function handleAddToBag(product, size) {
     setBag((prevBag) => {
       const existingItem = prevBag.find(
@@ -55,29 +87,24 @@ function App() {
         {
           ...product,
           size,
-          quantity: 1
-        }
+          quantity: 1,
+        },
       ];
     });
   }
 
-  // Update product quantity
   function handleUpdateQuantity(id, size, change) {
     setBag((prevBag) =>
       prevBag
         .map((item) =>
           item.id === id && item.size === size
-            ? {
-                ...item,
-                quantity: item.quantity + change
-              }
+            ? { ...item, quantity: item.quantity + change }
             : item
         )
         .filter((item) => item.quantity > 0)
     );
   }
 
-  // Remove product
   function handleRemoveItem(id, size) {
     setBag((prevBag) =>
       prevBag.filter(
@@ -86,7 +113,32 @@ function App() {
     );
   }
 
-  // Total quantity
+  function handleApplyCoupon(selectedCoupon) {
+    setCoupon(selectedCoupon);
+  }
+
+  function handleRemoveCoupon() {
+    setCoupon(null);
+  }
+
+  function handlePlaceOrder(orderDetails) {
+    const completedOrder = {
+      ...orderDetails,
+      orderId: `ST-${Date.now()}`,
+    };
+
+    setOrder(completedOrder);
+
+    localStorage.setItem(
+      "sole-theory-last-order",
+      JSON.stringify(completedOrder)
+    );
+
+    setBag([]);
+    setCoupon(null);
+    setCurrentPage("success");
+  }
+
   const bagCount = bag.reduce(
     (total, item) => total + item.quantity,
     0
@@ -100,9 +152,8 @@ function App() {
         onBagClick={() => setCurrentPage("bag")}
       />
 
-      {currentPage === "products" ? (
+      {currentPage === "products" && (
         <main>
-          {/* Hero section */}
           <section className="hero">
             <div className="hero-content">
               <p className="eyebrow">
@@ -131,14 +182,12 @@ function App() {
                 src="https://images.unsplash.com/photo-1552346154-21d32810aba3?w=1100"
                 alt="Featured sneaker collection"
               />
-
               <span className="image-caption">
                 DESIGNED FOR EVERY DAY.
               </span>
             </div>
           </section>
 
-          {/* Product collection */}
           <section className="collection" id="collection">
             <div className="section-heading">
               <div>
@@ -180,10 +229,8 @@ function App() {
             </div>
           </section>
 
-          {/* Brand section */}
           <section className="brand-note" id="about">
             <p>LESS NOISE. MORE MOVEMENT.</p>
-
             <h2>
               Made to move.
               <br />
@@ -191,21 +238,40 @@ function App() {
             </h2>
           </section>
         </main>
-      ) : (
+      )}
+
+      {currentPage === "bag" && (
         <Bag
           bag={bag}
+          coupon={coupon}
+          onApplyCoupon={handleApplyCoupon}
+          onRemoveCoupon={handleRemoveCoupon}
           onUpdateQuantity={handleUpdateQuantity}
           onRemove={handleRemoveItem}
           onContinueShopping={() => setCurrentPage("products")}
-          onCheckout={() => alert("Checkout coming in the next step!")}
+          onCheckout={() => setCurrentPage("checkout")}
+        />
+      )}
+
+      {currentPage === "checkout" && (
+        <Checkout
+          bag={bag}
+          coupon={coupon}
+          onBack={() => setCurrentPage("bag")}
+          onPlaceOrder={handlePlaceOrder}
+        />
+      )}
+
+      {currentPage === "success" && (
+        <Success
+          order={order}
+          onContinueShopping={() => setCurrentPage("products")}
         />
       )}
 
       <footer className="footer">
         <div className="footer-brand">SOLE THEORY.</div>
-
         <p>Made with ❤️ by Gaurav Rawat</p>
-
         <span>© 2026 SOLE THEORY. ALL RIGHTS RESERVED.</span>
       </footer>
     </>

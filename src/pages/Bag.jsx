@@ -1,10 +1,16 @@
 
 import { ArrowLeft, ShoppingBag } from "lucide-react";
+
 import BagItem from "../components/BagItem";
 import PriceSummary from "../components/PriceSummary";
+import CouponSection from "../components/CouponSection";
+import { calculatePrice } from "../utils/calculations";
 
 function Bag({
   bag,
+  coupon,
+  onApplyCoupon,
+  onRemoveCoupon,
   onUpdateQuantity,
   onRemove,
   onContinueShopping,
@@ -31,6 +37,8 @@ function Bag({
       </section>
     );
   }
+
+  const { subtotal } = calculatePrice(bag);
 
   return (
     <main className="bag-page">
@@ -66,7 +74,14 @@ function Bag({
         </section>
 
         <aside className="bag-sidebar">
-          <PriceSummary bag={bag} />
+          <CouponSection
+            subtotal={subtotal}
+            appliedCoupon={coupon}
+            onApply={onApplyCoupon}
+            onRemove={onRemoveCoupon}
+          />
+
+          <PriceSummary bag={bag} coupon={coupon} />
 
           <button
             className="checkout-button"
